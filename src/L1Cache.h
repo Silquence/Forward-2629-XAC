@@ -598,20 +598,6 @@ public:
         }
     }
 
-    //fucntions below all relate to STORE command
-    // int checkL2Hit(uint32_t addr,L2Cache& l2cache,RAM& ram) { //check if store command hit L2 cache
-    //     uint32_t block = addr/BLOCK_SIZE_L2;
-    //     uint32_t index = block%CACHE_LINES_L2;
-    //     uint32_t tag = block/CACHE_LINES_L2;
-    //     CacheLine& target_cacheLine = l2cache.cachelines[index];
-    //     if (target_cacheLine.valid == 1 and target_cacheLine.tag == tag) {
-    //         return 1;
-    //     }
-    //     else {
-    //         return 0;
-    //     }
-    // }
-
     void Store(Store_op Store_op, uint32_t addr, uint32_t data,L2Cache& l2cache,RAM& ram, int set_associative_on, int& total_mem_visit, int& total_store_visit, int& data_store_hit_count) {
         if (Store_op != NO_STORE_OP) {
             total_mem_visit += 1;
@@ -1041,6 +1027,7 @@ public:
         }
     }
 
+    
     uint32_t Load(Memory_op Mem_op,Memory_data_type Memory_data_type, uint32_t addr,L2Cache& l2cache,RAM& ram, int set_associative_on, int& total_mem_visit, int& data_cache_hit_count, int& fetch_cache_hit_count, int& total_read_visit) {
         switch (Mem_op) {
             case(Memory_op::READBYTE):
