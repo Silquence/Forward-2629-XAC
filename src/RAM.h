@@ -13,6 +13,10 @@
 #define RISC_V_CPU_SIMULATOR_RAM_H
 #include <cstdint>
 #include<vector>
+
+constexpr int RAM_LATENCY = 100;
+constexpr int BUS_TRANSFER_CYCLES = 5;
+
 using namespace std;
 struct bank
 {
@@ -20,9 +24,10 @@ struct bank
     uint8_t data_stored_in_bank [512][8192];
 };
 
-
 class RAM {
 public:
+    int ram_latency = RAM_LATENCY;
+    int bus_transfer_cycles = BUS_TRANSFER_CYCLES;
     bank memory[16];
     RAM() { //initialize
         for (int i=0; i<16; i++) {
@@ -62,6 +67,7 @@ public:
             writeCell(addr+1, (cmd >> 8) & 0xff);
             writeCell(addr+2, (cmd >> 16) & 0xff);
             writeCell(addr+3, (cmd >> 24) & 0xff);
+            addr += 4;
         }
     }
 

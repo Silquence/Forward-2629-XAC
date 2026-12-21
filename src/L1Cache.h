@@ -4,16 +4,19 @@
 #define RISC_V_CPU_SIMULATOR_L1CACHE_H
 #include<cstdint>
 
-#include "CPUcore.h"
+#include <iostream>
+#include <stdexcept>
 #include "RAM.h"
 #include "L2Cache.h"
 constexpr int L1_SIZE = 16*1024;
 constexpr int BLOCK_SIZE = 64;
 constexpr int CACHE_LINES = L1_SIZE/BLOCK_SIZE;
-constexpr int MEMORY_READ_PENALTY = 1;
-constexpr int MEMORY_WRITE_PENALTY = 1;
-constexpr int READ_FROM_RAM_PENALTY = 100;
-constexpr int WRITE_TO_RAM_PENALTY = 100l;
+constexpr int MEMORY_READ_PENALTY = 1; // cache raed penalty
+constexpr int MEMORY_WRITE_PENALTY = 1; // cache write penalty
+
+constexpr int READ_FROM_RAM_PENALTY = RAM_LATENCY + BUS_TRANSFER_CYCLES;
+constexpr int WRITE_TO_RAM_PENALTY = READ_FROM_RAM_PENALTY;
+
 constexpr int SET_ASSOIATIVE_CACHE_LINES = CACHE_LINES / 2;
 
 enum Memory_op {
@@ -223,7 +226,7 @@ public:
                     //save previous dirty data to ram
                     uint32_t blockStartAddr = (target_cacheLine.tag * CACHE_LINES + index) * BLOCK_SIZE;
                     for (int i=0;i<64;i++) {
-                        ram.memory[blockStartAddr+i] = target_cacheLine.bytes[i];
+                        ram.writeCell(blockStartAddr + i, target_cacheLine.bytes[i]);
                     }
                 }
                 target_cacheLine = LoadCacheBlockFromRAM(addr, ram, set_associative_on);
@@ -306,7 +309,7 @@ public:
                     if (set1.valid == 1 and set1.dirty == 1) {
                         uint32_t blockStartAddr = (set1.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set1.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set1.bytes[i]);
                         }
                     }
                     //grab data from RAM
@@ -325,7 +328,7 @@ public:
                     if (set2.valid == 1 and set2.dirty == 1) {
                         uint32_t blockStartAddr = (set2.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set2.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set2.bytes[i]);
                         }
                     }
                     //grab data from RAM
@@ -372,7 +375,7 @@ public:
                     //save previous dirty data to ram
                     uint32_t blockStartAddr = (target_cacheLine.tag * CACHE_LINES + index) * BLOCK_SIZE;
                     for (int i=0;i<64;i++) {
-                        ram.memory[blockStartAddr+i] = target_cacheLine.bytes[i];
+                        ram.writeCell(blockStartAddr + i, target_cacheLine.bytes[i]);
                     }
                 }
                 target_cacheLine = LoadCacheBlockFromRAM(addr,ram,set_associative_on);
@@ -446,7 +449,7 @@ public:
                     if (set1.valid == 1 and set1.dirty == 1) {
                         uint32_t blockStartAddr = (set1.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set1.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set1.bytes[i]);
                         }
                     }
                     //grab data from RAM
@@ -463,7 +466,7 @@ public:
                     if (set2.valid == 1 and set2.dirty == 1) {
                         uint32_t blockStartAddr = (set2.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set2.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set2.bytes[i]);
                         }
                     }
                     //grab data from RAM
@@ -504,7 +507,7 @@ public:
                     //save previous dirty data to ram
                     uint32_t blockStartAddr = (target_cacheLine.tag * CACHE_LINES + index) * BLOCK_SIZE;
                     for (int i=0;i<64;i++) {
-                        ram.memory[blockStartAddr+i] = target_cacheLine.bytes[i];
+                        ram.writeCell(blockStartAddr + i, target_cacheLine.bytes[i]);
                     }
                 }
                 target_cacheLine = LoadCacheBlockFromRAM(addr,ram,set_associative_on);
@@ -567,7 +570,7 @@ public:
                     if (set1.valid == 1 and set1.dirty == 1) {
                         uint32_t blockStartAddr = (set1.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set1.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set1.bytes[i]);
                         }
                     }
                     //grab data from RAM
@@ -583,7 +586,7 @@ public:
                     if (set2.valid == 1 and set2.dirty == 1) {
                         uint32_t blockStartAddr = (set2.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set2.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set2.bytes[i]);
                         }
                     }
                     //grab data from RAM
@@ -621,7 +624,7 @@ public:
                         if (target_cacheLine.dirty == 1 and target_cacheLine.valid == 1) { //save previous dirty data to ram
                             uint32_t blockStartAddr = (target_cacheLine.tag * CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = target_cacheLine.bytes[i];
+                                ram.writeCell(blockStartAddr + i, target_cacheLine.bytes[i]);
                             }
                         }
                         cachelines[index] = LoadCacheBlockFromRAM(addr,ram, set_associative_on);
@@ -647,7 +650,7 @@ public:
                         if (target_cacheLine.dirty == 1 and target_cacheLine.valid == 1) { //save previous dirty data to ram
                             uint32_t blockStartAddr = (target_cacheLine.tag * CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = target_cacheLine.bytes[i];
+                                ram.writeCell(blockStartAddr + i, target_cacheLine.bytes[i]);
                             }
                         }
                         cachelines[index] = LoadCacheBlockFromRAM(addr,ram,set_associative_on);
@@ -678,7 +681,7 @@ public:
                         if (target_cacheLine.dirty == 1 and target_cacheLine.valid == 1) { //save previous dirty data to ram
                             uint32_t blockStartAddr = (target_cacheLine.tag * CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = target_cacheLine.bytes[i];
+                                ram.writeCell(blockStartAddr + i, target_cacheLine.bytes[i]);
                             }
                         }
                         cachelines[index] = LoadCacheBlockFromRAM(addr,ram, set_associative_on);
@@ -754,7 +757,7 @@ public:
                     else if (set1.valid == 1 and set1.dirty == 1 and set1.LRU == 1) {
                         uint32_t blockStartAddr = (set1.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set1.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set1.bytes[i]);
                         }
                         //Load corresponding cacheline from RAM and edit value
                         set1 = LoadCacheBlockFromRAM(addr,ram, set_associative_on);
@@ -771,7 +774,7 @@ public:
                         //store dirty data
                         uint32_t blockStartAddr = (set2.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                         for (int i=0;i<64;i++) {
-                            ram.memory[blockStartAddr+i] = set2.bytes[i];
+                            ram.writeCell(blockStartAddr + i, set2.bytes[i]);
                         }
                     }
                     //Load corresponding cacheline from RAM and edit value
@@ -838,7 +841,7 @@ public:
                         if (set1.dirty == 1) {
                             uint32_t blockStartAddr = (set1.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = set1.bytes[i];
+                                ram.writeCell(blockStartAddr + i, set1.bytes[i]);
                             }
                         }
                         set1 = LoadCacheBlockFromRAM(addr,ram,set_associative_on);
@@ -855,7 +858,7 @@ public:
                         if (set2.dirty == 1) {
                             uint32_t blockStartAddr = (set2.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = set2.bytes[i];
+                                ram.writeCell(blockStartAddr + i, set2.bytes[i]);
                             }
                         }
                         set2 = LoadCacheBlockFromRAM(addr,ram,set_associative_on);
@@ -933,7 +936,7 @@ public:
                         if (set1.valid == 1 and set1.dirty == 1) {
                             uint32_t blockStartAddr = (set1.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = set1.bytes[i];
+                                ram.writeCell(blockStartAddr + i, set1.bytes[i]);
                             }
                         }
                         //Load corresponding cacheline from RAM and edit value
@@ -954,7 +957,7 @@ public:
                             //store dirty data
                             uint32_t blockStartAddr = (set2.tag * SET_ASSOIATIVE_CACHE_LINES + index) * BLOCK_SIZE;
                             for (int i=0;i<64;i++) {
-                                ram.memory[blockStartAddr+i] = set2.bytes[i];
+                                ram.writeCell(blockStartAddr + i, set2.bytes[i]);
                             }
                         }
                         //Load corresponding cacheline from RAM and edit value
