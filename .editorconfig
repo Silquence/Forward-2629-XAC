@@ -1,3 +1,0 @@
-[*.{h,hpp,hh,hxx,c,cc,cpp,cxx}]
-resharper_cpp_invocable_declaration_braces = end_of_line
-resharper_cpp_other_braces = end_of_line
